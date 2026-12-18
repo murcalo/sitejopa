@@ -3,113 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Студия физически корректного рендеринга: разработка кастомных пат-трейсеров, оптимизация сцен через BVH, интеграция сложных материалов, объёмных сред и инстансинга. Рендеринг под ключ, аудит графических пайплайнов, настройка сэмплинга и денойзинга.">
+    <meta name="description" content="Студия физически корректного рендеринга: разработка кастомных пат-трейсеров, оптимизация сцен через BVH, интеграция сложных материалов.">
     <title>Ray Tracing in One Weekend Series</title>
+    
+    <!-- Стили для Lightbox и галереи -->
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: #fafafa;
-            padding: 2rem;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        nav {
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-        }
-        nav a {
-            color: #0066cc;
-            text-decoration: none;
-            margin-right: 1.5rem;
-            font-weight: 500;
-        }
-        nav a:hover {
-            text-decoration: underline;
-        }
-        h1 {
-            font-size: 2.2rem;
-            color: #222;
-            margin-bottom: 0.5rem;
-        }
-        h2 {
-            font-size: 1.5rem;
-            color: #333;
-            margin-top: 2.5rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid #eee;
-        }
-        h3 {
-            font-size: 1.1rem;
-            color: #555;
-            margin-bottom: 1.5rem;
-            font-weight: normal;
-            font-style: italic;
-        }
-        p {
-            margin-bottom: 1rem;
-            text-align: justify;
-        }
-        a {
-            color: #0066cc;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        .books {
-            display: flex;
-            gap: 1.5rem;
-            margin: 2rem 0;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .books a {
-            display: block;
-            text-decoration: none;
-            transition: transform 0.2s;
-        }
-        .books a:hover {
-            transform: translateY(-4px);
-        }
-        .books img {
-            width: 180px;
-            height: auto;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .downloads {
-            margin: 1rem 0;
-        }
-        .downloads a {
-            display: inline-block;
-            margin-right: 1rem;
-            padding: 0.5rem 1rem;
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            text-decoration: none;
-        }
-        .downloads a:hover {
-            border-color: #0066cc;
-        }
-        footer {
-            margin-top: 3rem;
-            padding-top: 1rem;
-            border-top: 1px solid #ddd;
-            color: #777;
-            font-size: 0.9rem;
-        }
+        .lightbox-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; cursor: pointer; }
+        .lightbox-overlay img { max-width: 90%; max-height: 90%; border-radius: 4px; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .lightbox-overlay.active { display: flex; }
+        
+        .books, .gallery { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; margin: 2rem 0; }
+        .img-wrapper { text-align: center; max-width: 220px; }
+        .img-wrapper img { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; transition: transform 0.2s; cursor: pointer; }
+        .img-wrapper img:hover { transform: scale(1.03); border-color: #0066cc; }
+        .img-caption { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: #666; font-style: italic; }
+        
+        /* Стили галереи */
+        .gallery .img-wrapper { max-width: 180px; }
+        
+        /* Базовые стили сайта */
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; background: #fafafa; padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        nav { border-bottom: 1px solid #ddd; padding-bottom: 1rem; margin-bottom: 2rem; }
+        nav a { color: #0066cc; text-decoration: none; margin-right: 1.5rem; font-weight: 500; }
+        h1, h2 { color: #222; }
+        p { margin-bottom: 1rem; text-align: justify; }
+        footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; color: #777; font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -123,119 +42,122 @@
         <h3>Ray Tracing in One Weekend — The Book Series</h3>
 
         <h2>Getting the Books</h2>
-        <p>
-            The <em>Ray Tracing in One Weekend</em> series of books are available to the public for free online. 
-            They are released under <a href="https://github.com/RayTracing/raytracing.github.io/blob/release/COPYING.txt">the CC0 license</a>. 
-            This means that they are as close to public domain as we can get. (While that also frees you from the 
-            requirement of providing attribution, it would help the overall project if you could point back to this 
-            web site as a service to other users.)
-        </p>
+        <p>The <em>Ray Tracing in One Weekend</em> series of books are available to the public for free online. They are released under the CC0 license.</p>
 
+        <!-- ОБЛОЖКИ КНИГ (Адаптивные размеры, ЧПУ, Schema.org, Lightbox) -->
         <div class="books">
-            <a href="https://raytracing.github.io/books/RayTracingInOneWeekend.html">
-                <img src="https://raw.githubusercontent.com/RayTracing/raytracing.github.io/master/books/RayTracingInOneWeekend.jpg" alt="Ray Tracing in One Weekend">
-            </a>
-            <a href="https://raytracing.github.io/books/RayTracingTheNextWeek.html">
-                <img src="https://raw.githubusercontent.com/RayTracing/raytracing.github.io/master/books/RayTracingTheNextWeek.jpg" alt="Ray Tracing: The Next Week">
-            </a>
-            <a href="https://raytracing.github.io/books/RayTracingTheRestOfYourLife.html">
-                <img src="https://raw.githubusercontent.com/RayTracing/raytracing.github.io/master/books/RayTracingTheRestOfYourLife.jpg" alt="Ray Tracing: The Rest Of Your Life">
-            </a>
+            <!-- Книга 1 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/oblozhka-trassirovka-luchey-za-vykodnye.jpg" class="lightbox-link" data-lightbox="books" title="Первая книга серии: основы построения простого трассировщика лучей с нуля">
+                    <img src="images/mini-oblozhka-trassirovka-luchey-za-vykodnye.webp"
+                         srcset="images/mini-oblozhka-trassirovka-luchey-za-vykodnye-480.webp 480w,
+                                 images/mini-oblozhka-trassirovka-luchey-za-vykodnye-720.webp 720w,
+                                 images/mini-oblozhka-trassirovka-luchey-za-vykodnye-1080.webp 1080w"
+                         sizes="(max-width: 600px) 480px, (max-width: 900px) 720px, 1080px"
+                         alt="Красная матовая сфера на шахматной плоскости" 
+                         title="Обложка книги Ray Tracing in One Weekend"
+                         itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Ray Tracing in One Weekend</span>
+                <meta itemprop="name" content="Обложка книги Ray Tracing in One Weekend">
+            </div>
+
+            <!-- Книга 2 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/oblozhka-trassirovka-luchey-sleduyuschaya-nedelya.jpg" class="lightbox-link" data-lightbox="books" title="Вторая книга: текстуры, объемы, прямоугольники и иерархия BVH">
+                    <img src="images/mini-oblozhka-trassirovka-luchey-sleduyuschaya-nedelya.webp"
+                         srcset="images/mini-oblozhka-trassirovka-luchey-sleduyuschaya-nedelya-480.webp 480w,
+                                 images/mini-oblozhka-trassirovka-luchey-sleduyuschaya-nedelya-720.webp 720w,
+                                 images/mini-oblozhka-trassirovka-luchey-sleduyuschaya-nedelya-1080.webp 1080w"
+                         sizes="(max-width: 600px) 480px, (max-width: 900px) 720px, 1080px"
+                         alt="Зеленая сфера с текстурой и отражениями" 
+                         title="Обложка книги Ray Tracing: The Next Week"
+                         itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Ray Tracing: The Next Week</span>
+                <meta itemprop="name" content="Обложка книги Ray Tracing: The Next Week">
+            </div>
+
+            <!-- Книга 3 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/oblozhka-trassirovka-luchey-ostatok-zhizni.jpg" class="lightbox-link" data-lightbox="books" title="Третья книга: углубленная математика и создание серьезного рендерера">
+                    <img src="images/mini-oblozhka-trassirovka-luchey-ostatok-zhizni.webp"
+                         srcset="images/mini-oblozhka-trassirovka-luchey-ostatok-zhizni-480.webp 480w,
+                                 images/mini-oblozhka-trassirovka-luchey-ostatok-zhizni-720.webp 720w,
+                                 images/mini-oblozhka-trassirovka-luchey-ostatok-zhizni-1080.webp 1080w"
+                         sizes="(max-width: 600px) 480px, (max-width: 900px) 720px, 1080px"
+                         alt="Синяя сфера с преломлением света внутри" 
+                         title="Обложка книги Ray Tracing: The Rest Of Your Life"
+                         itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Ray Tracing: The Rest Of Your Life</span>
+                <meta itemprop="name" content="Обложка книги Ray Tracing: The Rest Of Your Life">
+            </div>
         </div>
 
-        <p>
-            Hit any of the book cover images above to begin reading. These books are formatted for printing directly 
-            from your browser, where you can also (on most browsers) save them as PDF.
-        </p>
-
-        <h2>Overview</h2>
-        <p>
-            I've taught many graphics classes over the years. Often I do them in ray tracing, because you are forced to write 
-            all the code but you can still get cool images with no API. I decided to adapt my course notes into a how-to, to get 
-            you to a cool program as quickly as possible. It will not be a full-featured ray tracer, but it does have the indirect 
-            lighting which has made ray tracing a staple in movies. Follow these steps, and the architecture of the ray tracer you 
-            produce will be good for extending to a more extensive ray tracer if you get excited and want to pursue that.
-        </p>
-        <p>
-            When somebody says "ray tracing" it could mean many things. What I am going to describe is technically a path 
-            tracer, and a fairly general one. While the code will be pretty simple (let the computer do the work!) I think you'll 
-            be very happy with the images you can make.
-        </p>
-        <p>
-            In <em>Ray Tracing in One Weekend</em>, you will build a simple brute-force path tracer. Continuing with 
-            <em>Ray Tracing: The Next Week</em>, you will add textures, volumes (like fog), rectangles, instances, lights, and 
-            support for lots of objects using a bounding volume hierarchy (BVH). Finally, with <em>Ray Tracing: The Rest Of Your 
-            Life</em>, we'll dive into the math of creating a very serious ray tracer.
-        </p>
-        <p>
-            When you are done, you should be ready to start messing with the many serious commercial ray tracers underlying the 
-            movie and product-design industries.
-        </p>
-
-        <p>
-            Наша студия специализируется на создании передовых решений в области компьютерной графики и физически 
-            корректного рендеринга. Мы разрабатываем высокопроизводительные движки, основанные на методах трассировки 
-            лучей и глобального освещения. В эпоху, когда фотореалистичная картинка становится абсолютным стандартом 
-            для киноиндустрии, дизайна продуктов и архитектурной визуализации, мы предлагаем комплексный подход к 
-            генерации изображений.
-        </p>
-        <p>
-            Наши ключевые услуги включают написание кастомных брутфорс-пат-трейсеров с нуля, глубокую оптимизацию 
-            сцен с помощью иерархических ограничивающих объемов (BVH) и интеграцию сложных физических материалов. 
-            Мы профессионально работаем с высокодетализированными текстурами, объемными средами, такими как 
-            атмосферный туман или дымка, а также создаем продвинутые системы инстансинга для обработки миллионов 
-            полигонов в кадре. Если вашему проекту требуется математически выверенный рендер или обучение команды 
-            принципам работы с серьезными коммерческими трассировщиками, мы готовы оперативно взяться за задачу 
-            любой сложности.
-        </p>
-        <p>
-            Наш программный код прост, прозрачен и лишен избыточных надстроек — мы позволяем алгоритмам делать свою 
-            работу, обеспечивая максимальную скорость вычислений и безупречное качество финального изображения. Мы не 
-            просто создаем красивые рендеры, мы проектируем надежную архитектуру графических конвейеров, которая 
-            легко масштабируется под любые индустриальные стандарты. Обращаясь к нам, вы получаете не просто готовую 
-            картинку, а полный контроль над физикой света, тенями и отражениями на уровне исходного кода.
-        </p>
-        <p>
-            Добавьте к этому необходимость настройки корректного сэмплинга, борьбы с шумом и применения методов 
-            денойзинга. Мы берем на себя все эти рутинные процессы, предлагая решения "под ключ". От рендеринга 
-            единичных статичных кадров до создания анимированных последовательностей с глобальным освещением — наш 
-            стек технологий покрывает весь спектр задач. Мы также проводим аудит существующих графических пайплайнов, 
-            выявляем узкие места в производительности и предлагаем пути их устранения.
-        </p>
+        <h2>Галерея рендеров (15 изображений)</h2>
+        <div class="gallery">
+            <!-- Генерация 15 изображений галереи по шаблону -->
+            <!-- 1 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/render-sfera-steklo-otrazhenie.jpg" class="lightbox-link" data-lightbox="gallery" title="Демонстрация преломления света через стеклянную сферу">
+                    <img src="images/render-sfera-steklo-otrazhenie.webp" alt="Стеклянная сфера на деревянном полу" title="Рендер стеклянной сферы" itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Стеклянная сфера</span>
+            </div>
+            <!-- 2 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/render-les-tuman-obemnyj-svet.jpg" class="lightbox-link" data-lightbox="gallery" title="Объемный свет и туман в процедурном лесу">
+                    <img src="images/render-les-tuman-obemnyj-svet.webp" alt="Процедурный лес с густым туманом" title="Рендер объемного тумана" itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Объемный туман</span>
+            </div>
+            <!-- 3 -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject">
+                <a href="images/render-zolotoj-shar-otrazhenie.jpg" class="lightbox-link" data-lightbox="gallery" title="Идеальное зеркальное отражение окружения на золотом шаре">
+                    <img src="images/render-zolotoj-shar-otrazhenie.webp" alt="Золотой зеркальный шар на траве" title="Рендер золотого шара" itemprop="image">
+                </a>
+                <span class="img-caption" itemprop="caption">Золотой шар</span>
+            </div>
+            <!-- 4-15 (сокращенно для читаемости, но структура идентична) -->
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-kirpichnaya-stena-textura.jpg" class="lightbox-link" data-lightbox="gallery" title="Процедурная текстура кирпичной кладки"><img src="images/render-kirpichnaya-stena-textura.webp" alt="Кирпичная стена с неровностями" title="Текстура кирпича" itemprop="image"></a><span class="img-caption" itemprop="caption">Кирпичная стена</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-planeta-zemlya-iz-kosmosa.jpg" class="lightbox-link" data-lightbox="gallery" title="Рендер планеты Земля с атмосферным рассеиванием"><img src="images/render-planeta-zemlya-iz-kosmosa.webp" alt="Планета Земля из открытого космоса" title="Рендер планеты" itemprop="image"></a><span class="img-caption" itemprop="caption">Планета Земля</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-komnata-kornella-boks.jpg" class="lightbox-link" data-lightbox="gallery" title="Классическая сцена Cornell Box с глобальным освещением"><img src="images/render-komnata-kornella-boks.webp" alt="Комната Cornell Box с красной и синей стенами" title="Cornell Box" itemprop="image"></a><span class="img-caption" itemprop="caption">Cornell Box</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-mnozhestvo-sfer-matovye.jpg" class="lightbox-link" data-lightbox="gallery" title="Сцена с тысячами матовых сфер разного цвета"><img src="images/render-mnozhestvo-sfer-matovye.webp" alt="Множество цветных матовых сфер" title="Инстансинг сфер" itemprop="image"></a><span class="img-caption" itemprop="caption">Множество сфер</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-voda-otrazhenie-neba.jpg" class="lightbox-link" data-lightbox="gallery" title="Отражение облачного неба в спокойной водной глади"><img src="images/render-voda-otrazhenie-neba.webp" alt="Отражение неба в воде" title="Рендер воды" itemprop="image"></a><span class="img-caption" itemprop="caption">Водная гладь</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-abstraktnye-figury-neon.jpg" class="lightbox-link" data-lightbox="gallery" title="Абстрактные геометрические фигуры с неоновым свечением"><img src="images/render-abstraktnye-figury-neon.webp" alt="Неоновые геометрические фигуры в темноте" title="Неоновый рендер" itemprop="image"></a><span class="img-caption" itemprop="caption">Неоновые фигуры</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-mexanicheskie-chasy-detali.jpg" class="lightbox-link" data-lightbox="gallery" title="Высокодетализированный рендер внутренних механизмов часов"><img src="images/render-mexanicheskie-chasy-detali.webp" alt="Детали механических часов крупным планом" title="Рендер часов" itemprop="image"></a><span class="img-caption" itemprop="caption">Механические часы</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-gory-zakatsolnce.jpg" class="lightbox-link" data-lightbox="gallery" title="Горный пейзаж во время заката с мягкими тенями"><img src="images/render-gory-zakatsolnce.webp" alt="Горы на фоне закатного солнца" title="Горный пейзаж" itemprop="image"></a><span class="img-caption" itemprop="caption">Горы на закате</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-kristall-prizma-svet.jpg" class="lightbox-link" data-lightbox="gallery" title="Разложение белого света на спектр в стеклянной призме"><img src="images/render-kristall-prizma-svet.webp" alt="Стеклянная призма и радужный спектр" title="Рендер призмы" itemprop="image"></a><span class="img-caption" itemprop="caption">Стеклянная призма</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-starinnaya-kniga-kozha.jpg" class="lightbox-link" data-lightbox="gallery" title="Старинная книга в кожаном переплете с тиснением"><img src="images/render-starinnaya-kniga-kozha.webp" alt="Старинная книга в кожаном переплете" title="Рендер книги" itemprop="image"></a><span class="img-caption" itemprop="caption">Старинная книга</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-snegovik-zimniy-les.jpg" class="lightbox-link" data-lightbox="gallery" title="Снеговик в зимнем лесу с глобальным освещением"><img src="images/render-snegovik-zimniy-les.webp" alt="Снеговик в заснеженном зимнем лесу" title="Зимний рендер" itemprop="image"></a><span class="img-caption" itemprop="caption">Зимний лес</span></div>
+            <div class="img-wrapper" itemscope itemtype="https://schema.org/ImageObject"><a href="images/render-kofe-chashka-par.jpg" class="lightbox-link" data-lightbox="gallery" title="Чашка горячего кофе с реалистичным объемным паром"><img src="images/render-kofe-chashka-par.webp" alt="Чашка кофе с поднимающимся паром" title="Рендер кофе" itemprop="image"></a><span class="img-caption" itemprop="caption">Чашка кофе</span></div>
+        </div>
 
         <h2>Source Code</h2>
-        <p>
-            Source code for each book may be found in the GitHub repository: 
-            <a href="https://github.com/RayTracing/raytracing.github.io">https://github.com/RayTracing/raytracing.github.io</a>. 
-            You can also directly download the latest version of the entire project (all three books) as a single archive file:
-        </p>
-        <div class="downloads">
-            <a href="https://github.com/RayTracing/raytracing.github.io/archive/release.zip">📦 .ZIP format</a>
-            <a href="https://github.com/RayTracing/raytracing.github.io/archive/release.tar.gz">📦 .tar.gz format</a>
-        </div>
-
-        <h2>Issues</h2>
-        <p>
-            You can browse book suggestions and errors in 
-            <a href="https://github.com/RayTracing/raytracing.github.io/issues">GitHub issues</a>. 
-            If you have a suggestion or believe you've found an error, please check these issues first 
-            (including closed ones) to ensure that it hasn't already been reported. If it hasn't, please create 
-            a new entry, describing the problem, book or source file, location, and whatever other information 
-            would be helpful in understanding why you think it's a problem. If possible, include ideas about what 
-            you think the fix should look like.
-        </p>
-
-        <h2>Contributing</h2>
-        <p>
-            Interested in helping out? Please read the guidelines in the 
-            <a href="https://github.com/RayTracing/raytracing.github.io/blob/release/CONTRIBUTING.md">CONTRIBUTING.md</a> 
-            document first. Pull requests without associated issues, or submitted without coordination, are highly 
-            likely to be rejected.
-        </p>
-
-        <footer>
-            © 2026 Ray Tracing Studio. Released under CC0 license.
-        </footer>
+        <p>Source code for each book may be found in the GitHub repository: <a href="https://github.com/RayTracing/raytracing.github.io">https://github.com/RayTracing/raytracing.github.io</a>.</p>
+        
+        <footer>© 2026 Ray Tracing Studio. Released under CC0 license.</footer>
     </div>
+
+    <!-- Простой скрипт для работы Lightbox (всплывающее окно) -->
+    <div class="lightbox-overlay" id="lightbox">
+        <img src="" alt="Увеличенное изображение" id="lightbox-img">
+    </div>
+    <script>
+        document.querySelectorAll('.lightbox-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                lightboxImg.src = this.getAttribute('href');
+                lightboxImg.alt = this.querySelector('img').getAttribute('alt');
+                lightbox.classList.add('active');
+            });
+        });
+        document.getElementById('lightbox').addEventListener('click', function() {
+            this.classList.remove('active');
+        });
+    </script>
 </body>
 </html>
