@@ -4,8 +4,6 @@
     
     <url>
         <loc>https://murcalo.github.io/sitejopa/</loc>
-        
-        <!-- Обложка 1 -->
         <image:image>
             <image:loc>https://murcalo.github.io/sitejopa/CoverRtw1.jpg</image:loc>
             <image:title>Обложка книги Ray Tracing in One Weekend</image:title>
@@ -13,7 +11,6 @@
             <image:geo_location>Россия</image:geo_location>
         </image:image>
 
-        <!-- Обложка 2 -->
         <image:image>
             <image:loc>https://murcalo.github.io/sitejopa/CoverRTW2.jpg</image:loc>
             <image:title>Обложка книги Ray Tracing: The Next Week</image:title>
@@ -21,7 +18,6 @@
             <image:geo_location>Россия</image:geo_location>
         </image:image>
 
-        <!-- Пример из галереи (можно добавить все 15 по аналогии) -->
         <image:image>
             <image:loc>https://murcalo.github.io/sitejopa/CoverRTW3.jpg</image:loc>
             <image:title>Рендер стеклянной сферы</image:title>
