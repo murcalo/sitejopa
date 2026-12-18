@@ -1,18 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://murcalo.github.io/sitejopa/</loc>
-    <lastmod>2025-05-01</lastmod>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://murcalo.github.io/sitejopa/</loc>
-    <lastmod>2025-04-15</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://murcalo.github.io/sitejopa/</loc>
-    <lastmod>2025-04-10</lastmod>
-    <priority>0.5</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+    
+    <url>
+        <loc>https://ваш-сайт.ru/index.html</loc>
+        
+        <!-- Обложка 1 -->
+        <image:image>
+            <image:loc>https://ваш-сайт.ru/images/oblozhka-trassirovka-luchey-za-vykodnye.jpg</image:loc>
+            <image:title>Обложка книги Ray Tracing in One Weekend</image:title>
+            <image:caption>Красная матовая сфера на шахматной плоскости</image:caption>
+            <image:geo_location>Россия</image:geo_location>
+        </image:image>
+
+        <!-- Обложка 2 -->
+        <image:image>
+            <image:loc>https://ваш-сайт.ru/images/oblozhka-trassirovka-luchey-sleduyuschaya-nedelya.jpg</image:loc>
+            <image:title>Обложка книги Ray Tracing: The Next Week</image:title>
+            <image:caption>Зеленая сфера с текстурой и отражениями</image:caption>
+            <image:geo_location>Россия</image:geo_location>
+        </image:image>
+
+        <!-- Пример из галереи (можно добавить все 15 по аналогии) -->
+        <image:image>
+            <image:loc>https://ваш-сайт.ru/images/render-sfera-steklo-otrazhenie.jpg</image:loc>
+            <image:title>Рендер стеклянной сферы</image:title>
+            <image:caption>Демонстрация преломления света через стеклянную сферу</image:caption>
+            <image:geo_location>Россия</image:geo_location>
+        </image:image>
+        
+        <image:image>
+            <image:loc>https://ваш-сайт.ru/images/render-les-tuman-obemnyj-svet.jpg</image:loc>
+            <image:title>Рендер объемного тумана</image:title>
+            <image:caption>Объемный свет и туман в процедурном лесу</image:caption>
+            <image:geo_location>Россия</image:geo_location>
+        </image:image>
+
+    </url>
 </urlset>
